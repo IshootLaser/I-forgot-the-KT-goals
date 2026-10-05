@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Noto+Serif+SC:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css?v=0.1.5">
   <link rel="stylesheet" href="assets/css/tracker.css?v=0.1.5">
+  <link rel="stylesheet" href="assets/css/team-tracker.css?v=0.2.0">
 </head>
 <body class="min-h-screen">
   <main class="tracker-shell">
@@ -25,11 +26,54 @@
     </header>
 
     <section class="tracker-intro">
-      <h2>对战记录</h2>
-      <p>记录本场行动的任务选择。选择会保存在当前浏览器中，重新打开页面后仍然保留。</p>
+      <h2>对战记录与小队管理</h2>
+      <p>记录本场行动的阵营小队资源、算子耐伤、指令、计谋消耗以及秘密任务选择。</p>
     </section>
 
-    <section class="tracker-panel" aria-labelledby="tracker-panel-title">
+    <!-- Navigation Tabs -->
+    <nav class="tracker-nav-tabs" aria-label="对战追踪视图">
+      <button type="button" class="tracker-tab is-active" data-tracker-tab="all">⚡ 全览模式 (Show All)</button>
+      <button type="button" class="tracker-tab" data-tracker-tab="match">⚔️ 阵营对战 (Match Tracker)</button>
+      <button type="button" class="tracker-tab" data-tracker-tab="missions">🎯 秘密任务卡 (Secret Ops)</button>
+      <a class="tracker-tab" href="teams/index.html">📋 阵营小队库 (All Factions)</a>
+    </nav>
+
+    <!-- SECTION 1: Dual-Team Match Tracker -->
+    <section id="team-match-section" class="team-match-section" aria-label="双阵营对战追踪">
+      <div class="match-header-bar">
+        <div class="match-team-selects">
+          <div class="team-select-group">
+            <label for="select-player-team">我方小队 (Your Squad)</label>
+            <select id="select-player-team" class="team-dropdown" aria-label="选择我方杀戮小队"></select>
+          </div>
+          <div class="team-select-group">
+            <label for="select-opponent-team">敌方小队 (Enemy Squad)</label>
+            <select id="select-opponent-team" class="team-dropdown" aria-label="选择敌方杀戮小队"></select>
+          </div>
+        </div>
+
+        <div class="match-controls">
+          <span id="tp-display" class="tp-badge">转折点 TP 1 / 4</span>
+          <button id="btn-advance-tp" type="button" class="btn-tp-next">下一转折点 TP 2</button>
+          <button id="btn-reset-match" type="button" class="btn-match-reset">重置对战</button>
+        </div>
+      </div>
+
+      <!-- View Switcher -->
+      <div class="view-tabs" role="tablist" aria-label="对战视角选择">
+        <button type="button" class="view-tab" data-match-view="player">我方视角 (Your Team)</button>
+        <button type="button" class="view-tab" data-match-view="opponent">敌方视角 (Enemy Team)</button>
+        <button type="button" class="view-tab is-active" data-match-view="split">对决分屏 (Split View)</button>
+      </div>
+
+      <!-- Boards Container -->
+      <div id="match-boards-container" class="match-viewport-split"></div>
+
+
+    </section>
+
+    <!-- SECTION 2: Secret Ops & Cards Tracker -->
+    <section id="secret-mission-section" class="tracker-panel" aria-labelledby="tracker-panel-title">
       <div class="tracker-panel-content">
         <div class="tracker-status">
           <span id="tracker-panel-title" class="tracker-status-label">CURRENT OBJECTIVE</span>
@@ -86,6 +130,17 @@
   <script src="assets/js/app.js?v=0.1.5"></script>
   <script src="assets/js/preload.js?v=0.1.5"></script>
   <script src="assets/js/tracker.js?v=0.1.5"></script>
+  <script src="assets/js/teams-data.js?v=0.2.0"></script>
+  <script src="assets/js/trackers/BaseTracker.js?v=0.2.0"></script>
+  <script src="assets/js/trackers/ResourceTracker.js?v=0.2.0"></script>
+  <script src="assets/js/trackers/FrequencyTracker.js?v=0.2.0"></script>
+  <script src="assets/js/trackers/PloyTracker.js?v=0.2.0"></script>
+  <script src="assets/js/trackers/OperativeTracker.js?v=0.2.0"></script>
+  <script src="assets/js/trackers/TeamTracker.js?v=0.2.0"></script>
+  <script src="assets/js/trackers/MatchTracker.js?v=0.2.0"></script>
+  <script src="assets/js/equipment-data.js?v=0.2.0"></script>
+  <script src="assets/js/team-tracker-ui.js?v=0.2.0"></script>
+  <script src="assets/js/match-page.js?v=0.2.0"></script>
   <script>
     if (window.setupPagePreload) {
       window.setupPagePreload({

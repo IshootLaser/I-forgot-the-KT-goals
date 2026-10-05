@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>杀戮小队阵营目录 · Kill Team Factions Catalog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Noto+Serif+SC:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/site.css?v=0.2.0">
+  <link rel="stylesheet" href="../assets/css/tracker.css?v=0.2.0">
+  <link rel="stylesheet" href="../assets/css/team-tracker.css?v=0.2.0">
+  <style>
+    .directory-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 4rem;
+    }
+    .directory-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      background: var(--hud-bg);
+      border: 1px solid var(--kt-border);
+      padding: 1rem 1.25rem;
+      border-radius: 4px;
+    }
+    .search-input {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--card-border);
+      padding: 0.65rem 1rem;
+      font: 500 14px 'Noto Serif SC', serif;
+      border-radius: 4px;
+      min-width: 260px;
+      outline: none;
+      flex: 1;
+    }
+    .search-input:focus {
+      border-color: var(--accent-orange);
+    }
+    .arc-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .arc-filter-btn {
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      padding: 0.4rem 0.8rem;
+      font: 700 11px 'Share Tech Mono', monospace;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .arc-filter-btn.active {
+      background: var(--accent-orange);
+      color: #fff;
+      border-color: #ff8a65;
+    }
+    .factions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .faction-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-top: 3px solid var(--accent-orange);
+      border-radius: 4px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .faction-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      border-color: var(--accent-orange);
+    }
+    .faction-title {
+      font: 700 17px 'Noto Serif SC', serif;
+      color: #f8fafc;
+      margin: 0;
+    }
+    .faction-subtitle {
+      font: 500 12px 'Share Tech Mono', monospace;
+      color: #94a3b8;
+      display: block;
+    }
+    .faction-arcs {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .faction-meta {
+      display: flex;
+      justify-content: space-between;
+      font: 500 11px 'Share Tech Mono', monospace;
+      color: #cbd5e1;
+      background: #0f172a;
+      padding: 0.4rem 0.6rem;
+      border-radius: 3px;
+    }
+    .faction-card-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .btn-faction-track {
+      flex: 2;
+      background: linear-gradient(135deg, #ea580c, #c2410c);
+      color: #fff;
+      padding: 0.55rem;
+      text-align: center;
+      font: 700 12px 'Share Tech Mono', monospace;
+      border-radius: 3px;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .btn-faction-track:hover {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+    }
+    .btn-faction-match {
+      flex: 1;
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      padding: 0.55rem;
+      text-align: center;
+      font: 700 11px 'Share Tech Mono', monospace;
+      border-radius: 3px;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .btn-faction-match:hover {
+      color: #fff;
+      border-color: #64748b;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <main class="directory-shell">
+    <header class="tracker-header">
+      <div class="tracker-brand">
+        <div class="tracker-mark" aria-hidden="true">KT</div>
+        <div>
+          <h1 class="tracker-title">Kill Team 阵营小队库</h1>
+          <p class="tracker-kicker">48 FACTIONS · TRACKERS & DATACARDS</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a class="tracker-home" href="../tracker.html">双阵营对战</a>
+        <a class="tracker-home" href="../index.html">HOME</a>
+      </div>
+    </header>
+
+    <div class="directory-controls">
+      <input type="text" id="faction-search" class="search-input" placeholder="🔍 搜索阵营名称、关键词 (中文 / 英文)...">
+      <div class="arc-filters">
+        <button type="button" class="arc-filter-btn active" data-arc="all">全部 (48)</button>
+        <button type="button" class="arc-filter-btn" data-arc="SEEK & DESTROY">SEEK & DESTROY</button>
+        <button type="button" class="arc-filter-btn" data-arc="SECURITY">SECURITY</button>
+        <button type="button" class="arc-filter-btn" data-arc="INFILTRATION">INFILTRATION</button>
+        <button type="button" class="arc-filter-btn" data-arc="RECON">RECON</button>
+      </div>
+    </div>
+
+    <div class="factions-grid" id="factions-grid">
+      
+        <article class="faction-card" data-slug="angels-of-death" data-name-cn="死亡天使" data-name-en="Angels of Death" data-arcs="SECURITY SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">死亡天使</h3>
+            <span class="faction-subtitle">Angels of Death</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 9 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="angels-of-death.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="battleclade" data-name-cn="战斗支队" data-name-en="Battleclade" data-arcs="INFILTRATION RECON">
+          <div class="faction-card-header">
+            <h3 class="faction-title">战斗支队</h3>
+            <span class="faction-subtitle">Battleclade</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">INFILTRATION</span><span class="arc-badge">RECON</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 7 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="battleclade.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="blades-of-khaine" data-name-cn="凯恩之刃" data-name-en="Blades of Khaine" data-arcs="INFILTRATION RECON SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">凯恩之刃</h3>
+            <span class="faction-subtitle">Blades of Khaine</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">INFILTRATION</span><span class="arc-badge">RECON</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 6 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="blades-of-khaine.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="blooded" data-name-cn="血契叛军" data-name-en="Blooded" data-arcs="SEEK &amp; DESTROY INFILTRATION">
+          <div class="faction-card-header">
+            <h3 class="faction-title">血契叛军</h3>
+            <span class="faction-subtitle">Blooded</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SEEK &amp; DESTROY</span><span class="arc-badge">INFILTRATION</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 12 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="blooded.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="brood-brothers" data-name-cn="异形血亲" data-name-en="Brood Brothers" data-arcs="SECURITY SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">异形血亲</h3>
+            <span class="faction-subtitle">Brood Brothers</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 15 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="brood-brothers.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="canoptek-circle" data-name-cn="冥府机械之环" data-name-en="Canoptek Circle" data-arcs="SECURITY INFILTRATION">
+          <div class="faction-card-header">
+            <h3 class="faction-title">冥府机械之环</h3>
+            <span class="faction-subtitle">Canoptek Circle</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">INFILTRATION</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 5 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="canoptek-circle.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="celestian-insidiants" data-name-cn="潜伏圣灵修女" data-name-en="Celestian Insidiants" data-arcs="SECURITY SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">潜伏圣灵修女</h3>
+            <span class="faction-subtitle">Celestian Insidiants</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 8 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="celestian-insidiants.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="chaos-cult" data-name-cn="混沌信徒" data-name-en="Chaos Cult" data-arcs="SEEK &amp; DESTROY INFILTRATION">
+          <div class="faction-card-header">
+            <h3 class="faction-title">混沌信徒</h3>
+            <span class="faction-subtitle">Chaos Cult</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SEEK &amp; DESTROY</span><span class="arc-badge">INFILTRATION</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 8 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="chaos-cult.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="corsair-voidscarred" data-name-cn="流浪海盗虚空伤痕" data-name-en="Corsair Voidscarred" data-arcs="RECON INFILTRATION SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">流浪海盗虚空伤痕</h3>
+            <span class="faction-subtitle">Corsair Voidscarred</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">RECON</span><span class="arc-badge">INFILTRATION</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 11 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="corsair-voidscarred.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="death-korps" data-name-cn="死亡军团" data-name-en="Death Korps" data-arcs="SECURITY SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">死亡军团</h3>
+            <span class="faction-subtitle">Death Korps</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 12 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="death-korps.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="deathwatch" data-name-cn="死亡守望" data-name-en="Deathwatch" data-arcs="SECURITY SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">死亡守望</h3>
+            <span class="faction-subtitle">Deathwatch</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 11 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="deathwatch.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="elucidian-starstriders" data-name-cn="星行者行商浪人" data-name-en="Elucidian Starstriders" data-arcs="SECURITY RECON">
+          <div class="faction-card-header">
+            <h3 class="faction-title">星行者行商浪人</h3>
+            <span class="faction-subtitle">Elucidian Starstriders</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">RECON</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 7 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="elucidian-starstriders.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="exaction-squad" data-name-cn="法务部镇压小队" data-name-en="Exaction Squad" data-arcs="SECURITY SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">法务部镇压小队</h3>
+            <span class="faction-subtitle">Exaction Squad</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 12 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="exaction-squad.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="exodite-dragon-masters" data-name-cn="蛮荒艾达驯龙大师" data-name-en="Exodite Dragon Masters" data-arcs="RECON SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">蛮荒艾达驯龙大师</h3>
+            <span class="faction-subtitle">Exodite Dragon Masters</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">RECON</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 4 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="exodite-dragon-masters.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="farstalker-kinband" data-name-cn="远行者猎族" data-name-en="Farstalker Kinband" data-arcs="RECON INFILTRATION">
+          <div class="faction-card-header">
+            <h3 class="faction-title">远行者猎族</h3>
+            <span class="faction-subtitle">Farstalker Kinband</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">RECON</span><span class="arc-badge">INFILTRATION</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 11 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="farstalker-kinband.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="fellgor-ravagers" data-name-cn="凶暴野兽人掠夺者" data-name-en="Fellgor Ravagers" data-arcs="SEEK &amp; DESTROY INFILTRATION">
+          <div class="faction-card-header">
+            <h3 class="faction-title">凶暴野兽人掠夺者</h3>
+            <span class="faction-subtitle">Fellgor Ravagers</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SEEK &amp; DESTROY</span><span class="arc-badge">INFILTRATION</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 11 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="fellgor-ravagers.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="gellerpox-infected" data-name-cn="盖勒痘疫感染者" data-name-en="Gellerpox Infected" data-arcs="SECURITY SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">盖勒痘疫感染者</h3>
+            <span class="faction-subtitle">Gellerpox Infected</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 9 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="gellerpox-infected.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="goremongers" data-name-cn="嗜血屠戮者" data-name-en="Goremongers" data-arcs="SEEK &amp; DESTROY INFILTRATION">
+          <div class="faction-card-header">
+            <h3 class="faction-title">嗜血屠戮者</h3>
+            <span class="faction-subtitle">Goremongers</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SEEK &amp; DESTROY</span><span class="arc-badge">INFILTRATION</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 7 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="goremongers.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="hand-of-the-archon" data-name-cn="执政官之手" data-name-en="Hand of the Archon" data-arcs="INFILTRATION SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">执政官之手</h3>
+            <span class="faction-subtitle">Hand of the Archon</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">INFILTRATION</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 9 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="hand-of-the-archon.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="hearthkyn-salvagers" data-name-cn="炉裔回收队" data-name-en="Hearthkyn Salvagers" data-arcs="SECURITY SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">炉裔回收队</h3>
+            <span class="faction-subtitle">Hearthkyn Salvagers</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 11 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="hearthkyn-salvagers.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="hernkyn-yaegris" data-name-cn="赫恩金游侠" data-name-en="Hernkyn Yaegirs" data-arcs="RECON INFILTRATION">
+          <div class="faction-card-header">
+            <h3 class="faction-title">赫恩金游侠</h3>
+            <span class="faction-subtitle">Hernkyn Yaegirs</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">RECON</span><span class="arc-badge">INFILTRATION</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 8 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="hernkyn-yaegris.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="hierotek-circle" data-name-cn="神圣技师之环" data-name-en="Hierotek Circle" data-arcs="SECURITY SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">神圣技师之环</h3>
+            <span class="faction-subtitle">Hierotek Circle</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 9 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="hierotek-circle.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="hunter-clade" data-name-cn="猎手支队" data-name-en="Hunter Clade" data-arcs="RECON SEEK &amp; DESTROY SECURITY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">猎手支队</h3>
+            <span class="faction-subtitle">Hunter Clade</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">RECON</span><span class="arc-badge">SEEK &amp; DESTROY</span><span class="arc-badge">SECURITY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 15 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="hunter-clade.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="imperial-navy-breachers" data-name-cn="帝国海军突击队" data-name-en="Imperial Navy Breachers" data-arcs="SECURITY SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">帝国海军突击队</h3>
+            <span class="faction-subtitle">Imperial Navy Breachers</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 12 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="imperial-navy-breachers.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="inquisitorial-agents" data-name-cn="审判庭特工" data-name-en="Inquisitorial Agents" data-arcs="SECURITY INFILTRATION RECON">
+          <div class="faction-card-header">
+            <h3 class="faction-title">审判庭特工</h3>
+            <span class="faction-subtitle">Inquisitorial Agents</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">INFILTRATION</span><span class="arc-badge">RECON</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 18 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="inquisitorial-agents.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="kasrkin" data-name-cn="卡舍津" data-name-en="Kasrkin" data-arcs="SECURITY SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">卡舍津</h3>
+            <span class="faction-subtitle">Kasrkin</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 9 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="kasrkin.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="kommandos" data-name-cn="兽人特种兵" data-name-en="Kommandos" data-arcs="INFILTRATION SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">兽人特种兵</h3>
+            <span class="faction-subtitle">Kommandos</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">INFILTRATION</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 13 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="kommandos.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="legionaries" data-name-cn="混沌星际战士军团" data-name-en="Legionaries" data-arcs="SECURITY SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">混沌星际战士军团</h3>
+            <span class="faction-subtitle">Legionaries</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 10 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="legionaries.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="mandrakes" data-name-cn="曼德雷克阴影鬼灵" data-name-en="Mandrakes" data-arcs="INFILTRATION RECON SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">曼德雷克阴影鬼灵</h3>
+            <span class="faction-subtitle">Mandrakes</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">INFILTRATION</span><span class="arc-badge">RECON</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 6 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="mandrakes.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="murderwing" data-name-cn="凶残飞翼" data-name-en="Murderwing" data-arcs="SEEK &amp; DESTROY INFILTRATION">
+          <div class="faction-card-header">
+            <h3 class="faction-title">凶残飞翼</h3>
+            <span class="faction-subtitle">Murderwing</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SEEK &amp; DESTROY</span><span class="arc-badge">INFILTRATION</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 9 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="murderwing.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="nemesis-claw" data-name-cn="午夜领主复仇之爪" data-name-en="Nemesis Claw" data-arcs="INFILTRATION SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">午夜领主复仇之爪</h3>
+            <span class="faction-subtitle">Nemesis Claw</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">INFILTRATION</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 9 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="nemesis-claw.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="novitiates" data-name-cn="修女见习生" data-name-en="Novitiates" data-arcs="SECURITY RECON">
+          <div class="faction-card-header">
+            <h3 class="faction-title">修女见习生</h3>
+            <span class="faction-subtitle">Novitiates</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">RECON</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 13 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="novitiates.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="pathfinders" data-name-cn="钛族寻路者" data-name-en="Pathfinders" data-arcs="RECON INFILTRATION">
+          <div class="faction-card-header">
+            <h3 class="faction-title">钛族寻路者</h3>
+            <span class="faction-subtitle">Pathfinders</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">RECON</span><span class="arc-badge">INFILTRATION</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 15 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="pathfinders.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="phobos-strike-team" data-name-cn="潜行先锋星际战士" data-name-en="Phobos Strike Team" data-arcs="RECON INFILTRATION SECURITY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">潜行先锋星际战士</h3>
+            <span class="faction-subtitle">Phobos Strike Team</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">RECON</span><span class="arc-badge">INFILTRATION</span><span class="arc-badge">SECURITY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 13 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="phobos-strike-team.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="plague-marines" data-name-cn="瘟疫星际战士" data-name-en="Plague Marines" data-arcs="SECURITY SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">瘟疫星际战士</h3>
+            <span class="faction-subtitle">Plague Marines</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 7 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="plague-marines.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="ratlings" data-name-cn="矮人狙击手" data-name-en="Ratlings" data-arcs="RECON INFILTRATION">
+          <div class="faction-card-header">
+            <h3 class="faction-title">矮人狙击手</h3>
+            <span class="faction-subtitle">Ratlings</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">RECON</span><span class="arc-badge">INFILTRATION</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 13 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="ratlings.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="raveners" data-name-cn="雷文纳地穴狂龙" data-name-en="Raveners" data-arcs="SEEK &amp; DESTROY INFILTRATION">
+          <div class="faction-card-header">
+            <h3 class="faction-title">雷文纳地穴狂龙</h3>
+            <span class="faction-subtitle">Raveners</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SEEK &amp; DESTROY</span><span class="arc-badge">INFILTRATION</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 6 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="raveners.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="sanctifiers" data-name-cn="神圣净化者" data-name-en="Sanctifiers" data-arcs="SECURITY SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">神圣净化者</h3>
+            <span class="faction-subtitle">Sanctifiers</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 11 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="sanctifiers.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="scout-squad" data-name-cn="星际战士侦察兵" data-name-en="Scout Squad" data-arcs="RECON INFILTRATION">
+          <div class="faction-card-header">
+            <h3 class="faction-title">星际战士侦察兵</h3>
+            <span class="faction-subtitle">Scout Squad</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">RECON</span><span class="arc-badge">INFILTRATION</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 6 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="scout-squad.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="spectre-squad" data-name-cn="幽灵特遣队" data-name-en="Spectre Squad" data-arcs="RECON INFILTRATION">
+          <div class="faction-card-header">
+            <h3 class="faction-title">幽灵特遣队</h3>
+            <span class="faction-subtitle">Spectre Squad</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">RECON</span><span class="arc-badge">INFILTRATION</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 12 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="spectre-squad.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="tempestus-aquilons" data-name-cn="风暴忠嗣突击队" data-name-en="Tempestus Aquilons" data-arcs="SEEK &amp; DESTROY RECON">
+          <div class="faction-card-header">
+            <h3 class="faction-title">风暴忠嗣突击队</h3>
+            <span class="faction-subtitle">Tempestus Aquilons</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SEEK &amp; DESTROY</span><span class="arc-badge">RECON</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 8 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="tempestus-aquilons.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="vespid-stingwings" data-name-cn="胡蜂螯翼小队" data-name-en="Vespid Stingwings" data-arcs="RECON INFILTRATION">
+          <div class="faction-card-header">
+            <h3 class="faction-title">胡蜂螯翼小队</h3>
+            <span class="faction-subtitle">Vespid Stingwings</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">RECON</span><span class="arc-badge">INFILTRATION</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 7 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="vespid-stingwings.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="void-dancer-troupe" data-name-cn="丑角虚空舞者剧团" data-name-en="Void-Dancer Troupe" data-arcs="INFILTRATION RECON SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">丑角虚空舞者剧团</h3>
+            <span class="faction-subtitle">Void-Dancer Troupe</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">INFILTRATION</span><span class="arc-badge">RECON</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 4 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="void-dancer-troupe.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="warpcoven" data-name-cn="亚空间秘会" data-name-en="Warpcoven" data-arcs="SECURITY SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">亚空间秘会</h3>
+            <span class="faction-subtitle">Warpcoven</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SECURITY</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 10 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="warpcoven.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="wolf-scouts" data-name-cn="太空野狼侦察兵" data-name-en="Wolf Scouts" data-arcs="RECON INFILTRATION SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">太空野狼侦察兵</h3>
+            <span class="faction-subtitle">Wolf Scouts</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">RECON</span><span class="arc-badge">INFILTRATION</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 8 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="wolf-scouts.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="wrecka-krew" data-name-cn="毁击小子团" data-name-en="Wrecka Krew" data-arcs="SEEK &amp; DESTROY SECURITY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">毁击小子团</h3>
+            <span class="faction-subtitle">Wrecka Krew</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">SEEK &amp; DESTROY</span><span class="arc-badge">SECURITY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 7 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="wrecka-krew.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="wyrmblade" data-name-cn="巨龙之刃基因窃贼" data-name-en="Wyrmblade" data-arcs="INFILTRATION SEEK &amp; DESTROY">
+          <div class="faction-card-header">
+            <h3 class="faction-title">巨龙之刃基因窃贼</h3>
+            <span class="faction-subtitle">Wyrmblade</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">INFILTRATION</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 9 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="wyrmblade.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+        <article class="faction-card" data-slug="xv26-stealth-battlesuits" data-name-cn="XV26 潜行战斗服小队" data-name-en="XV26 Stealth Battlesuits" data-arcs="INFILTRATION RECON">
+          <div class="faction-card-header">
+            <h3 class="faction-title">XV26 潜行战斗服小队</h3>
+            <span class="faction-subtitle">XV26 Stealth Battlesuits</span>
+          </div>
+          <div class="faction-arcs">
+            <span class="arc-badge">INFILTRATION</span><span class="arc-badge">RECON</span>
+          </div>
+          <div class="faction-meta">
+            <span>👥 特工: 8 名</span>
+            <span>📜 计谋: 8 个</span>
+          </div>
+          <div class="faction-card-actions">
+            <a href="xv26-stealth-battlesuits.html" class="btn-faction-track">打开专属追踪器 →</a>
+            <a href="../tracker.html" class="btn-faction-match">对战模式</a>
+          </div>
+        </article>
+        
+    </div>
+  </main>
+
+  <button class="back-to-top" type="button" data-back-to-top aria-label="返回顶部" title="返回顶部"></button>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const searchInput = document.getElementById("faction-search");
+      const arcButtons = document.querySelectorAll(".arc-filter-btn");
+      const cards = document.querySelectorAll(".faction-card");
+
+      let currentArc = "all";
+      let currentQuery = "";
+
+      function filterCards() {
+        cards.forEach(card => {
+          const nameCn = card.getAttribute("data-name-cn").toLowerCase();
+          const nameEn = card.getAttribute("data-name-en").toLowerCase();
+          const arcs = card.getAttribute("data-arcs");
+
+          const matchesQuery = !currentQuery || nameCn.includes(currentQuery) || nameEn.includes(currentQuery);
+          const matchesArc = currentArc === "all" || arcs.includes(currentArc);
+
+          card.style.display = (matchesQuery && matchesArc) ? "flex" : "none";
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener("input", function (e) {
+          currentQuery = e.target.value.trim().toLowerCase();
+          filterCards();
+        });
+      }
+
+      arcButtons.forEach(btn => {
+        btn.addEventListener("click", function () {
+          arcButtons.forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentArc = btn.getAttribute("data-arc");
+          filterCards();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

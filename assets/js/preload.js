@@ -30,7 +30,7 @@
     }
 
     // Low-priority fetch to warm browser HTTP cache (essential for iOS Safari & WebKit)
-    if (window.fetch) {
+    if (window.fetch && window.location.protocol.startsWith('http')) {
       try {
         window.fetch(url, { priority: 'low', cache: 'default' }).catch(function () {});
       } catch (_) {}
@@ -62,6 +62,7 @@
   }
 
   window.setupPagePreload = function (options) {
+    if (typeof window === 'undefined' || !window.location || !window.location.protocol.startsWith('http')) return;
     if (!options || !Array.isArray(options.resources)) return;
     if (isSaveDataOrSlowConnection()) return;
 

@@ -2,3 +2,5 @@
 rulebook/
 __pycache__/
 *.pyc
+rules_cache/
+logs/

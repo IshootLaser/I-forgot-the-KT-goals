@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>凯恩之刃 (Blades of Khaine) · Kill Team 阵营追踪</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Noto+Serif+SC:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/site.css?v=0.2.0">
+  <link rel="stylesheet" href="../assets/css/tracker.css?v=0.2.0">
+  <link rel="stylesheet" href="../assets/css/team-tracker.css?v=0.2.0">
+</head>
+<body class="min-h-screen">
+  <main class="tracker-shell">
+    <header class="tracker-header">
+      <div class="tracker-brand">
+        <div class="tracker-mark" aria-hidden="true">KT</div>
+        <div>
+          <h1 class="tracker-title">凯恩之刃</h1>
+          <p class="tracker-kicker">Blades of Khaine · FACTION TRACKER</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a class="tracker-home" href="index.html">全部阵营</a>
+        <a class="tracker-home" href="../tracker.html">双阵营对战</a>
+        <a class="tracker-home" href="../index.html">HOME</a>
+      </div>
+    </header>
+
+    <section class="tracker-intro">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2>阵营专属追踪器</h2>
+          <p>专属管理 凯恩之刃 的转折点推进、CP与阵营专属资源、装备配置、战略/交战计谋与特工数据卡。</p>
+        </div>
+        <div class="team-archetypes">
+          <span class="arc-badge">INFILTRATION</span><span class="arc-badge">RECON</span><span class="arc-badge">SEEK &amp; DESTROY</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Master Controls -->
+    <div class="match-header-bar">
+      <div class="flex items-center gap-3">
+        <span id="tp-display" class="tp-badge">转折点 TP 1 / 4</span>
+        <button id="btn-advance-tp" type="button" class="btn-tp-next">下一转折点 TP 2</button>
+        <button id="btn-reset-team" type="button" class="btn-match-reset">重置小队</button>
+      </div>
+      <div>
+        <a href="../tracker.html" class="btn-tp-next" style="background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #38bdf8;">
+          导入至双阵营对战 ⚔️
+        </a>
+      </div>
+    </div>
+
+    <!-- Team Board Container -->
+    <div id="single-team-container" class="match-viewport-single"></div>
+  </main>
+
+  <button class="back-to-top" type="button" data-back-to-top aria-label="返回顶部" title="返回顶部"></button>
+
+  <script src="../assets/js/teams-data.js?v=0.2.0"></script>
+  <script src="../assets/js/trackers/BaseTracker.js?v=0.2.0"></script>
+  <script src="../assets/js/trackers/ResourceTracker.js?v=0.2.0"></script>
+  <script src="../assets/js/trackers/FrequencyTracker.js?v=0.2.0"></script>
+  <script src="../assets/js/trackers/PloyTracker.js?v=0.2.0"></script>
+  <script src="../assets/js/trackers/OperativeTracker.js?v=0.2.0"></script>
+  <script src="../assets/js/trackers/TeamTracker.js?v=0.2.0"></script>
+  <script src="../assets/js/trackers/MatchTracker.js?v=0.2.0"></script>
+  <script src="../assets/js/equipment-data.js?v=0.2.0"></script>
+  <script src="../assets/js/team-tracker-ui.js?v=0.2.0"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const teamSlug = "blades-of-khaine";
+      const catalog = window.KILL_TEAM_FACTIONS || {};
+      const tData = catalog[teamSlug];
+      if (!tData) {
+        console.error("Team data not found:", teamSlug);
+        return;
+      }
+
+      // Initialize match tracker instance for single team
+      const match = new MatchTracker({ storageKey: "kt-single-team-" + teamSlug });
+      const team = new TeamTracker(teamSlug, tData.title_en || tData.name, tData.title_cn || tData.name_cn, tData);
+      match.setPlayerTeam(team);
+
+      // Load saved state if any
+      const saved = localStorage.getItem("kt-single-team-" + teamSlug);
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          if (data.turningPoint) match.turningPoint = data.turningPoint;
+          if (data.playerTeamData) team.fromJSON(data.playerTeamData);
+        } catch(e) {
+          console.warn("Failed to parse saved state", e);
+        }
+      }
+
+      const container = document.getElementById("single-team-container");
+      const tpDisplay = document.getElementById("tp-display");
+      const btnAdvanceTp = document.getElementById("btn-advance-tp");
+      const btnReset = document.getElementById("btn-reset-team");
+
+      function updateTpControls() {
+        if (tpDisplay) {
+          tpDisplay.textContent = "转折点 TP " + match.turningPoint + " / " + match.maxTurningPoints;
+        }
+        if (btnAdvanceTp) {
+          if (match.turningPoint >= match.maxTurningPoints) {
+            btnAdvanceTp.disabled = true;
+            btnAdvanceTp.textContent = "已达最终转折点 (Final TP 4)";
+          } else {
+            btnAdvanceTp.disabled = false;
+            btnAdvanceTp.textContent = "下一转折点 TP " + (match.turningPoint + 1);
+          }
+        }
+      }
+
+      function render() {
+        updateTpControls();
+        if (container) {
+          container.innerHTML = TeamTrackerUI.renderTeamBoard(team, "player", { isFactionPage: true, showVp: false, turningPoint: match.turningPoint });
+        }
+      }
+
+      if (btnAdvanceTp) {
+        btnAdvanceTp.addEventListener("click", function() {
+          if (confirm("推进到转折点 TP " + (match.turningPoint + 1) + "？将自动重置每轮技能与战略计谋状态（CP不自动增加）。")) {
+            match.advanceTurningPoint();
+            render();
+          }
+        });
+      }
+
+      if (btnReset) {
+        btnReset.addEventListener("click", function() {
+          if (confirm("确定重置本小队状态？")) {
+            match.resetMatch();
+            render();
+          }
+        });
+      }
+
+      if (container) {
+        TeamTrackerUI.bindBoardEvents(container, match, render);
+      }
+
+      if (TeamTrackerUI.initBackToTop) {
+        TeamTrackerUI.initBackToTop();
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>
