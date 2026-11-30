@@ -61,9 +61,27 @@
   let updateAvailable = false;
   let pendingRemoteInfo = null;
   let isCheckingUpdate = false;
+  let isApplyingUpdate = false;
   let lastCheckMs = 0;
   let isReloading = false;
   let offlineReady = localStorage.getItem(OFFLINE_READY_KEY) === '1';
+
+  function getCurrentBuildId() {
+    return window.__KT_BUILD_ID__ || localStorage.getItem(BUILD_ID_KEY) || '';
+  }
+
+  function getCurrentDataHash() {
+    return window.__KT_DATA_HASH__ || localStorage.getItem(DATA_HASH_KEY) || '';
+  }
+
+  function syncRunningVersionToStorage() {
+    if (window.__KT_BUILD_ID__) {
+      localStorage.setItem(BUILD_ID_KEY, window.__KT_BUILD_ID__);
+    }
+    if (window.__KT_DATA_HASH__) {
+      localStorage.setItem(DATA_HASH_KEY, window.__KT_DATA_HASH__);
+    }
+  }
 
   let statusPillEl = null;
   let statusTextEl = null;
@@ -116,12 +134,12 @@
       sheetNet.textContent = navigator.onLine ? '在线 · 自动监测更新' : '离线 · 本地缓存运行中';
     }
     if (sheetVer) {
-      const ver = window.__KT_APP_VERSION__ || '0.2.0';
-      const buildId = localStorage.getItem(BUILD_ID_KEY);
+      const ver = window.__KT_APP_VERSION__ || '0.2.1';
+      const buildId = getCurrentBuildId();
       sheetVer.textContent = buildId ? `v${ver} (${buildId.split('-').pop()})` : `v${ver}`;
     }
     if (sheetData) {
-      const dh = localStorage.getItem(DATA_HASH_KEY);
+      const dh = getCurrentDataHash();
       sheetData.textContent = dh ? `卡组数据 #${dh.slice(0, 8)}` : '2025 全套 29 张行动卡';
     }
     if (sheetOffline) {
@@ -154,7 +172,16 @@
     }));
   }
 
+  function hideUpdateBanner() {
+    updateAvailable = false;
+    if (updateBannerEl) {
+      updateBannerEl.hidden = true;
+    }
+    updateStatusUI();
+  }
+
   function showUpdateBanner(detailText) {
+    if (isApplyingUpdate) return;
     updateAvailable = true;
     if (updateDescEl && detailText) {
       updateDescEl.textContent = detailText;
@@ -165,24 +192,41 @@
     updateStatusUI();
   }
 
+  function reloadOnce() {
+    if (isReloading) return;
+    isReloading = true;
+    window.location.reload();
+  }
+
   function applyUpdate() {
-    if (waitingWorker) {
-      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
-      toast('正在切换到最新版本…');
-      setTimeout(() => {
-        if (!isReloading) {
-          isReloading = true;
-          window.location.reload();
-        }
-      }, 1500);
-      return;
-    }
+    if (isApplyingUpdate) return;
+    isApplyingUpdate = true;
+    hideUpdateBanner();
+    closeStatusSheet();
+    toast('正在切换到最新版本…');
+
     if (pendingRemoteInfo) {
       if (pendingRemoteInfo.buildId) localStorage.setItem(BUILD_ID_KEY, pendingRemoteInfo.buildId);
       if (pendingRemoteInfo.dataHash) localStorage.setItem(DATA_HASH_KEY, pendingRemoteInfo.dataHash);
     }
-    isReloading = true;
-    window.location.reload();
+
+    if (waitingWorker) {
+      try {
+        waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+      } catch (_) {}
+      setTimeout(reloadOnce, 1500);
+      return;
+    }
+
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+      try {
+        navigator.serviceWorker.controller.postMessage({ type: 'REFRESH_CACHES' });
+      } catch (_) {}
+      setTimeout(reloadOnce, 2200);
+      return;
+    }
+
+    reloadOnce();
   }
 
   async function checkForUpdates(manual) {
@@ -197,19 +241,20 @@
     }
     const now = Date.now();
     if (!manual && now - lastCheckMs < 45000) return false;
-    if (isCheckingUpdate) return false;
+    if (isCheckingUpdate || isApplyingUpdate) return false;
 
     lastCheckMs = now;
     isCheckingUpdate = true;
     updateStatusUI();
 
     try {
+      let hasWaitingSw = false;
       if (swRegistration) {
         try {
           await swRegistration.update();
           if (swRegistration.waiting) {
             waitingWorker = swRegistration.waiting;
-            showUpdateBanner('新版本应用与任务卡数据已下载就绪');
+            hasWaitingSw = true;
           }
         } catch (_) {}
       }
@@ -218,21 +263,30 @@
       if (res.ok) {
         const remote = await res.json();
         localStorage.setItem(LAST_CHECK_KEY, String(now));
-        const localBuildId = localStorage.getItem(BUILD_ID_KEY);
-        const localDataHash = localStorage.getItem(DATA_HASH_KEY);
+        const localBuildId = getCurrentBuildId();
+        const localDataHash = getCurrentDataHash();
 
         if (!localBuildId) {
           if (remote.buildId) localStorage.setItem(BUILD_ID_KEY, remote.buildId);
           if (remote.dataHash) localStorage.setItem(DATA_HASH_KEY, remote.dataHash);
-          if (manual) toast(`当前已是最新版本 (v${remote.appVersion || '0.2.0'})`);
-        } else if (remote.buildId !== localBuildId || remote.dataHash !== localDataHash) {
+          if (hasWaitingSw) {
+            pendingRemoteInfo = remote;
+            showUpdateBanner('新版本应用与任务卡数据已下载就绪');
+            return true;
+          }
+          hideUpdateBanner();
+          if (manual) toast(`当前已是最新版本 (v${remote.appVersion || window.__KT_APP_VERSION__ || '0.2.1'})`);
+        } else if (remote.buildId !== localBuildId || remote.dataHash !== localDataHash || hasWaitingSw) {
           pendingRemoteInfo = remote;
-          const isDataChanged = remote.dataHash !== localDataHash;
-          if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          const isDataChanged = remote.dataHash && localDataHash && remote.dataHash !== localDataHash;
+          if (!hasWaitingSw && navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'REFRESH_CACHES' });
           }
           if (swRegistration) {
             try { await swRegistration.update(); } catch (_) {}
+            if (swRegistration.waiting) {
+              waitingWorker = swRegistration.waiting;
+            }
           }
           const msg = isDataChanged
             ? `任务卡数据已更新至 v${remote.appVersion || '新版本'} (#${String(remote.dataHash || '').slice(0, 6)})`
@@ -243,8 +297,12 @@
           updateStatusUI();
           return true;
         } else {
-          if (manual) toast(`已是最新版本 (v${remote.appVersion || '0.2.0'})`);
+          hideUpdateBanner();
+          if (manual) toast(`已是最新版本 (v${remote.appVersion || window.__KT_APP_VERSION__ || '0.2.1'})`);
         }
+      } else if (hasWaitingSw) {
+        showUpdateBanner('新版本应用与任务卡数据已下载就绪');
+        return true;
       }
     } catch (_) {
       if (manual) toast('检查更新失败，将继续使用本地离线缓存');
@@ -315,13 +373,11 @@
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (isReloading) return;
         if (pendingRemoteInfo) {
           if (pendingRemoteInfo.buildId) localStorage.setItem(BUILD_ID_KEY, pendingRemoteInfo.buildId);
           if (pendingRemoteInfo.dataHash) localStorage.setItem(DATA_HASH_KEY, pendingRemoteInfo.dataHash);
         }
-        isReloading = true;
-        window.location.reload();
+        reloadOnce();
       });
 
       navigator.serviceWorker.addEventListener('message', (event) => {
@@ -330,14 +386,20 @@
           const wasReady = offlineReady;
           offlineReady = true;
           localStorage.setItem(OFFLINE_READY_KEY, '1');
-          if (data.buildId) localStorage.setItem(BUILD_ID_KEY, data.buildId);
-          if (data.dataHash) localStorage.setItem(DATA_HASH_KEY, data.dataHash);
+          if (!window.__KT_BUILD_ID__ && data.buildId) localStorage.setItem(BUILD_ID_KEY, data.buildId);
+          if (!window.__KT_DATA_HASH__ && data.dataHash) localStorage.setItem(DATA_HASH_KEY, data.dataHash);
           updateStatusUI();
           if (!wasReady) {
             toast('离线就绪：全部任务追踪、先手与 29 张行动卡均可断网使用');
           }
         } else if (data.type === 'CACHES_REFRESHED') {
-          showUpdateBanner('最新数据与页面已下载完成，点击立即生效');
+          if (isApplyingUpdate) {
+            reloadOnce();
+            return;
+          }
+          if (pendingRemoteInfo && pendingRemoteInfo.buildId !== getCurrentBuildId()) {
+            showUpdateBanner('最新数据与页面已下载完成，点击立即生效');
+          }
         }
       });
 
@@ -380,6 +442,8 @@
     const body = document.body;
     if (!body) return;
     if (document.getElementById('kt-app-topbar')) return;
+
+    syncRunningVersionToStorage();
 
     basePath = body.getAttribute('data-app-base') || './';
     const activeNav = body.getAttribute('data-app-nav') || 'home';

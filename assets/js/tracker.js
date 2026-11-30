@@ -108,6 +108,8 @@ function updateTrackerStatus() {
 }
 
 function showLockedSelections() {
+  primaryPicker.classList.add("is-viewing-locked");
+  tacticalPicker.classList.add("is-viewing-locked");
   criticalOptions.querySelectorAll("[data-critical-id]").forEach((cardChoice) => {
     cardChoice.hidden = cardChoice.dataset.criticalId !== trackerState.criticalTask?.id;
   });
@@ -129,6 +131,8 @@ function showLockedSelections() {
 }
 
 function resetSelectionChoices() {
+  primaryPicker.classList.remove("is-viewing-locked");
+  tacticalPicker.classList.remove("is-viewing-locked");
   criticalOptions.querySelectorAll("[data-critical-id]").forEach((cardChoice) => {
     cardChoice.hidden = false;
   });
@@ -179,9 +183,9 @@ document.querySelector("[data-action=choose-secondary]").addEventListener("click
 document.querySelector("[data-action=confirm]").addEventListener("click", () => {
   if (trackerState.lockedAt) {
     viewingSelections = !viewingSelections;
-    primaryPicker.hidden = !viewingSelections;
+    primaryPicker.hidden = !viewingSelections || !trackerState.primaryTask;
     criticalPicker.hidden = true;
-    tacticalPicker.hidden = !viewingSelections || Boolean(trackerState.tacticalRevealed);
+    tacticalPicker.hidden = !viewingSelections || !trackerState.tacticalTask || Boolean(trackerState.tacticalRevealed);
     if (viewingSelections) showLockedSelections();
     else resetSelectionChoices();
     updateTrackerStatus();

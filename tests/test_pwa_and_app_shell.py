@@ -144,6 +144,45 @@ class TestPWAOfflineAndAutoUpdate(unittest.TestCase):
                     self.assertTrue(updated)
                 self.assertTrue(page.locator("#kt-pwa-update-banner").is_visible(), "Update banner must appear")
 
+                # 4. Click "立即更新" -> banner closes immediately, page reloads, and once on matching version.json stays CLOSED!
+                page.unroute("**/version.json*", fake_new_version)
+                with page.expect_navigation(wait_until="networkidle"):
+                    page.locator("#kt-pwa-reload-btn").click()
+                page.wait_for_timeout(1600)
+                self.assertFalse(
+                    page.locator("#kt-pwa-update-banner").is_visible(),
+                    "Update banner must stay closed after applying update and reloading"
+                )
+                # Also verify stale localStorage buildId gets healed automatically on load
+                page.evaluate("() => localStorage.setItem('kt-pwa-build-id', 'v0.1.0-stale')")
+                page.reload(wait_until="networkidle")
+                page.wait_for_timeout(1600)
+                self.assertFalse(
+                    page.locator("#kt-pwa-update-banner").is_visible(),
+                    "Stale localStorage buildId must be healed by window.__KT_BUILD_ID__ so banner never loops"
+                )
+
+                # 5. Verify locked selection viewer hides the 4 tactical category buttons & step-1 header
+                page.goto(f"{base_url}/tracker.html", wait_until="networkidle")
+                page.locator("[data-action=clear-selection]").click()
+                page.locator("[data-action=choose-secondary]").click()
+                page.locator("[data-tactical-category]").first.click()
+                page.locator("[data-tactical-options] [data-tactical-id]").first.click()
+                page.locator("[data-action=confirm]").click()  # Lock
+                page.locator("[data-action=confirm]").click()  # View locked selection
+                self.assertFalse(
+                    page.locator("[data-tactical-categories]").is_visible(),
+                    "4 tactical category buttons must be hidden when viewing locked selection"
+                )
+                self.assertFalse(
+                    page.locator("#tactical-picker-title").is_visible(),
+                    "Step-1 category title must be hidden when viewing locked selection"
+                )
+                self.assertTrue(
+                    page.locator("[data-tactical-options] .tactical-card-choice").is_visible(),
+                    "Selected tactical card must remain visible when viewing locked selection"
+                )
+
                 context.close()
                 browser.close()
         finally:

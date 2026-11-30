@@ -266,11 +266,26 @@
 .primary-card-choice .card-face-back, .primary-card-choice > .card-item > .w-full { display: none; }
 .primary-card-choice .card-body-wrapper { pointer-events: none; }
 .primary-card-choice::after { content: 'SELECT'; display: block; margin-top: 0.6rem; color: #ffab91; text-align: center; font: 700 12px 'Share Tech Mono', monospace; letter-spacing: 0.08em; }
-.tactical-picker[hidden], .tactical-card-picker[hidden] { display: none; }
+.tactical-picker[hidden], .tactical-card-picker[hidden], .tactical-category-grid[hidden] { display: none !important; }
 .tactical-picker { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--kt-border); }
 .tactical-picker h3, .tactical-card-picker h3 { color: #fbbf24; font: 800 18px 'Cinzel', serif; }
 .tactical-picker p { margin-top: 0.45rem; color: #94a3b8; font-size: 13px; }
 .tactical-category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+.tactical-picker.is-viewing-locked > h3,
+.tactical-picker.is-viewing-locked > p,
+.tactical-picker.is-viewing-locked > .tactical-category-grid,
+.primary-picker.is-viewing-locked > p {
+  display: none !important;
+}
+.tactical-picker.is-viewing-locked .tactical-card-picker {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+.is-viewing-locked .primary-card-choice::after,
+.is-viewing-locked .tactical-card-choice::after {
+  display: none;
+}
 .tactical-category { min-height: 58px; padding: 0.8rem; border-radius: 12px; color: #cbd5e1; border: 1px solid #334155; background: #101520; cursor: pointer; font: 700 13.5px 'Noto Serif SC', 'Share Tech Mono', sans-serif; transition: border-color 0.2s ease, color 0.2s ease, transform 0.15s ease; }
 .tactical-category:hover, .tactical-category:focus-visible { color: #fff; border-color: var(--kt-orange); transform: translateY(-2px); }
 .tactical-card-picker { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--kt-border); }

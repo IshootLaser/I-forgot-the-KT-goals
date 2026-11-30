@@ -253,15 +253,34 @@ self.addEventListener('fetch', (event) => {{
 """
 
 
+def stamp_version_js(app_version: str, build_id: str, data_hash: str):
+    ver_file = PROJECT_ROOT / "assets/js/version.js"
+    ver_file.write_text(
+        f"""// Edit the application version here.
+const __version__ = {json.dumps(app_version)};
+window.__KT_APP_VERSION__ = __version__;
+window.__KT_BUILD_ID__ = {json.dumps(build_id)};
+window.__KT_DATA_HASH__ = {json.dumps(data_hash[:12])};
+
+document.querySelectorAll("[data-app-version]").forEach((element) => {{
+  element.textContent = `VER ${{__version__}}`;
+}});
+""",
+        encoding="utf-8",
+    )
+
+
 def build_pwa():
     app_version = read_app_version()
     core_assets = collect_assets()
 
     data_hash = hash_files(DATA_FILES)
-    shell_files = [a for a in core_assets if a not in DATA_FILES]
+    shell_files = [a for a in core_assets if a not in DATA_FILES and a != "assets/js/version.js"]
     shell_hash = hash_files(shell_files)
     combined_hash = hashlib.sha256((data_hash + shell_hash + app_version).encode("utf-8")).hexdigest()
     build_id = f"v{app_version}-{combined_hash[:10]}"
+
+    stamp_version_js(app_version, build_id, data_hash)
 
     version_manifest = {
         "appVersion": app_version,
