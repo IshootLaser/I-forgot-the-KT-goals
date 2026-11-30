@@ -1,4 +1,7 @@
 .venv/
 rulebook/
+rules_cache/
+logs/
 __pycache__/
 *.pyc
+

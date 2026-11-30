@@ -1,0 +1,58 @@
+{
+  "id": "./",
+  "name": "杀戮小队指挥台 · Kill Team Command Deck",
+  "short_name": "KT 指挥台",
+  "description": "Kill Team 2025 离线桌边伴侣应用：认证行动 29 张全套任务卡、秘密任务追踪与锁定、每轮先手权追踪。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "lang": "zh-CN",
+  "categories": ["games", "utilities"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "任务追踪",
+      "short_name": "任务",
+      "description": "记录与锁定本场秘密任务与战术行动",
+      "url": "./tracker.html",
+      "icons": [{ "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "认证行动卡",
+      "short_name": "行动卡",
+      "description": "浏览 2025 认证行动全套 29 张卡牌",
+      "url": "./goals.html",
+      "icons": [{ "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "先手追踪",
+      "short_name": "先手",
+      "description": "记录部署与各回合先手归属",
+      "url": "./first-turn.html",
+      "icons": [{ "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

@@ -1,7 +1,12 @@
 .tracker-shell {
-  width: min(1160px, calc(100% - 2rem));
+  width: min(980px, calc(100% - 1.5rem));
   margin: 0 auto;
-  padding: 2rem 0 5rem;
+  padding: 1rem 0 2.5rem;
+}
+@media (min-width: 768px) {
+  .tracker-shell {
+    padding: 1.5rem 0 3.5rem;
+  }
 }
 .tracker-header {
   display: flex;
@@ -64,11 +69,12 @@
 .tracker-panel {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--kt-border);
-  border-top: 2px solid var(--kt-orange);
-  background: rgba(20, 23, 29, 0.94);
-  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
-  padding: clamp(1.25rem, 4vw, 2.25rem);
+  border: 1px solid rgba(255, 87, 34, 0.28);
+  border-top: 3px solid var(--kt-orange);
+  border-radius: 18px;
+  background: rgba(18, 22, 31, 0.96);
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.48);
+  padding: clamp(1rem, 3.8vw, 1.85rem);
 }
 .tracker-panel::before {
   content: '';
@@ -91,28 +97,29 @@
 }
 .tracker-status-label { color: #94a3b8; font: 12px 'Share Tech Mono', monospace; }
 .tracker-status-value { color: #fbbf24; font: 700 14px 'Share Tech Mono', monospace; }
-.tracker-clear-action {
+.tracker-action.tracker-clear-action {
   grid-column: 1 / -1;
   color: #fca5a5;
   border: 1px solid rgba(185, 28, 28, 0.65);
-  background: linear-gradient(180deg, rgba(127, 29, 29, 0.62), rgba(69, 10, 10, 0.8));
+  background: linear-gradient(180deg, rgba(127, 29, 29, 0.55), rgba(69, 10, 10, 0.78));
 }
-.tracker-clear-action:hover, .tracker-clear-action:focus-visible { color: #fecaca; border-color: #ef4444; background: linear-gradient(180deg, rgba(185, 28, 28, 0.75), rgba(127, 29, 29, 0.85)); }
+.tracker-action.tracker-clear-action:hover, .tracker-action.tracker-clear-action:focus-visible { color: #fecaca; border-color: #ef4444; background: linear-gradient(180deg, rgba(185, 28, 28, 0.72), rgba(127, 29, 29, 0.85)); }
 .tracker-actions {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.8rem;
-  margin-top: 1.5rem;
+  gap: 0.65rem;
+  margin-top: 1.15rem;
 }
 .tracker-action {
-  min-height: 76px;
-  padding: 0.9rem;
+  min-height: 64px;
+  padding: 0.8rem;
+  border-radius: 13px;
   color: #e2e8f0;
-  border: 1px solid #3e4756;
-  background: linear-gradient(180deg, #242a35 0%, #151921 100%);
+  border: 1px solid #334155;
+  background: linear-gradient(180deg, #1f2634 0%, #131823 100%);
   cursor: pointer;
-  font: 700 14px 'Share Tech Mono', monospace;
-  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  font: 700 13.5px 'Noto Serif SC', 'Share Tech Mono', sans-serif;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
 .tracker-action:hover, .tracker-action:focus-visible {
   color: #fff;
@@ -264,7 +271,7 @@
 .tactical-picker h3, .tactical-card-picker h3 { color: #fbbf24; font: 800 18px 'Cinzel', serif; }
 .tactical-picker p { margin-top: 0.45rem; color: #94a3b8; font-size: 13px; }
 .tactical-category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem; }
-.tactical-category { min-height: 64px; padding: 0.8rem; color: #cbd5e1; border: 1px solid var(--kt-border); background: #101318; cursor: pointer; font: 700 14px 'Share Tech Mono', monospace; transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease; }
+.tactical-category { min-height: 58px; padding: 0.8rem; border-radius: 12px; color: #cbd5e1; border: 1px solid #334155; background: #101520; cursor: pointer; font: 700 13.5px 'Noto Serif SC', 'Share Tech Mono', sans-serif; transition: border-color 0.2s ease, color 0.2s ease, transform 0.15s ease; }
 .tactical-category:hover, .tactical-category:focus-visible { color: #fff; border-color: var(--kt-orange); transform: translateY(-2px); }
 .tactical-card-picker { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--kt-border); }
 .tactical-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
@@ -276,8 +283,9 @@
 .tactical-card-choice .card-face-back, .tactical-card-choice > .card-item > .w-full { display: none; }
 .tactical-card-choice::after { content: 'SELECT'; display: block; margin-top: 0.6rem; color: #ffab91; text-align: center; font: 700 12px 'Share Tech Mono', monospace; letter-spacing: 0.08em; }
 @media (max-width: 1199px) {
-  .tracker-actions, .task-options, .critical-card-grid, .primary-card-grid, .tactical-category-grid, .tactical-card-grid { grid-template-columns: 1fr; }
-  .tracker-action { min-height: 54px; }
+  .tracker-actions { grid-template-columns: repeat(2, 1fr); }
+  .task-options, .critical-card-grid, .primary-card-grid, .tactical-card-grid { grid-template-columns: 1fr; }
+  .tracker-action { min-height: 56px; }
 }
 
 .critical-card-grid, .primary-card-grid, .tactical-card-grid {

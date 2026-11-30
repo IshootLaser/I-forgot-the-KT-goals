@@ -2,51 +2,72 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>先手追踪 · Kill Team Command Deck</title>
+  <meta name="theme-color" content="#0b0d10">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KT 指挥台">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Noto+Serif+SC:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=0.1.5">
-  <link rel="stylesheet" href="assets/css/tracker.css?v=0.1.5">
-  <link rel="stylesheet" href="assets/css/first-turn.css?v=0.1.5">
-  <script src="assets/js/preload.js?v=0.1.5"></script>
+  <link rel="stylesheet" href="assets/css/tailwind-local.css?v=0.2.0">
+  <link rel="stylesheet" href="assets/css/site.css?v=0.2.0">
+  <link rel="stylesheet" href="assets/css/app-shell.css?v=0.2.0">
+  <link rel="stylesheet" href="assets/css/tracker.css?v=0.2.0">
+  <link rel="stylesheet" href="assets/css/first-turn.css?v=0.2.0">
+  <script src="assets/js/preload.js?v=0.2.0"></script>
 </head>
-<body class="min-h-screen">
+<body class="min-h-screen"
+      data-app-nav="initiative"
+      data-app-base="./"
+      data-app-title="先手追踪"
+      data-app-subtitle="INITIATIVE · TP 1-4"
+      data-app-back="tracker.html"
+      data-app-back-label="任务">
   <main class="first-turn-shell">
-    <header class="tracker-header">
-      <div class="tracker-brand">
-        <div class="tracker-mark" aria-hidden="true">KT</div>
-        <div>
-          <h1 class="tracker-title">先手追踪</h1>
-          <p class="tracker-kicker">KILL TEAM · INITIATIVE TRACKER</p>
-        </div>
-      </div>
-      <a class="tracker-home" href="tracker.html">返回对战记录</a>
-    </header>
-
-    <section class="tracker-intro">
-      <h2>每回合先手</h2>
-      <p>记录每一轮由谁掌握先手。</p>
-    </section>
-
     <section class="first-turn-panel" aria-labelledby="first-turn-title">
       <div class="first-turn-panel-content">
-        <h2 id="first-turn-title" class="first-turn-heading">先手状态</h2>
+        <div class="first-turn-head-row">
+          <div>
+            <h2 id="first-turn-title" class="first-turn-heading">每轮先手状态</h2>
+            <p class="first-turn-sub">轻点任意回合切换「我 / 对手」掌握先手，自动保存至本机。</p>
+          </div>
+          <button type="button" id="btn-reset-first-turn" class="first-turn-reset-btn kt-pressable">重置</button>
+        </div>
         <div class="first-turn-list" data-first-turn-list></div>
       </div>
     </section>
   </main>
-  <script src="assets/js/first-turn.js?v=0.1.5"></script>
+
+  <script src="assets/js/version.js?v=0.2.0"></script>
+  <script src="assets/js/app-shell.js?v=0.2.0"></script>
+  <script src="assets/js/first-turn.js?v=0.2.0"></script>
   <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const resetBtn = document.getElementById('btn-reset-first-turn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          localStorage.removeItem('kill-team-first-turn');
+          if (typeof firstTurnState === 'object' && firstTurnState) {
+            Object.keys(firstTurnState).forEach(k => delete firstTurnState[k]);
+          }
+          if (typeof renderFirstTurnRows === 'function') renderFirstTurnRows();
+          if (window.KTApp) window.KTApp.toast('已重置先手记录');
+        });
+      }
+    });
     if (window.setupPagePreload) {
       window.setupPagePreload({
         pageUrl: 'tracker.html',
         selector: 'a[href="tracker.html"]',
         resources: [
           ['tracker.html', 'document'],
-          ['assets/css/tracker.css?v=0.1.5', 'style'],
-          ['assets/js/tracker.js?v=0.1.5', 'script']
+          ['assets/css/tracker.css?v=0.2.0', 'style'],
+          ['assets/js/tracker.js?v=0.2.0', 'script']
         ]
       });
     }

@@ -2,67 +2,138 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>杀戮小队 2025 认证行动任务包卡牌全集 (Kill Team Approved Ops 2025)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <meta name="theme-color" content="#0b0d10">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KT 指挥台">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Noto+Serif+SC:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/site.css?v=0.1.5">
+  <link rel="stylesheet" href="assets/css/tailwind-local.css?v=0.2.0">
+  <link rel="stylesheet" href="assets/css/site.css?v=0.2.0">
+  <link rel="stylesheet" href="assets/css/app-shell.css?v=0.2.0">
+  <style>
+    .goals-toolbar {
+      position: sticky;
+      top: calc(var(--app-top-h) + var(--safe-top));
+      z-index: 40;
+      background: rgba(11, 14, 20, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 87, 34, 0.18);
+      padding: 0.6rem 0.85rem;
+    }
+    .goals-toolbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .goals-flip-btn {
+      flex-shrink: 0;
+      height: 36px;
+      padding: 0 0.85rem;
+      border-radius: 999px;
+      background: rgba(255, 87, 34, 0.14);
+      border: 1px solid rgba(255, 87, 34, 0.45);
+      color: #fdba74;
+      font: 700 12px 'Noto Serif SC', 'Share Tech Mono', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .goals-flip-btn:hover {
+      background: rgba(255, 87, 34, 0.25);
+      color: #fff;
+    }
+    .goals-hint-bar {
+      max-width: 1180px;
+      margin: 0.85rem auto 0;
+      padding: 0 0.85rem;
+    }
+    .goals-hint-card {
+      background: rgba(17, 22, 33, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 0.65rem 0.9rem;
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .goals-main {
+      max-width: 1180px;
+      margin: 1rem auto 0;
+      padding: 0 0.85rem 2rem;
+    }
+  </style>
 </head>
-<body class="min-h-screen pb-20">
+<body class="min-h-screen"
+      data-app-nav="goals"
+      data-app-base="./"
+      data-app-title="认证行动卡 2025"
+      data-app-subtitle="APPROVED OPS · 29 CARDS">
 
-  <header class="border-b border-orange-950/60 bg-black/90 backdrop-blur sticky top-0 z-50 shadow-lg shadow-black/40">
-    <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 bg-orange-600 rounded flex items-center justify-center font-warhammer font-black text-black text-xl shadow-lg shadow-orange-600/30">
-          KT
-        </div>
-        <div>
-          <h1 class="text-base sm:text-xl font-warhammer font-bold tracking-wider text-orange-500 flex items-center gap-2">
-            KILL TEAM 认证行动全套卡牌 2025
-            <span class="text-xs bg-red-950/90 border border-red-700/60 text-red-300 font-mono-kt px-2 py-0.5 rounded">WCW 官方卡组</span>
-          </h1>
-          <p class="text-xs sm:text-sm text-neutral-300">高清矢量战术水印 · 单卡导出 · 主要行动(3) · 击杀行动(1) · 关键行动(9) · 战术行动(12) · 先手权卡(4)</p>
-        </div>
+  <div class="goals-toolbar" role="region" aria-label="卡牌分类筛选">
+    <div class="goals-toolbar-inner">
+      <div class="app-scroll-chips">
+        <button type="button" onclick="filterCategory('all')" class="app-chip cat-filter-btn is-active" data-cat="all">全部 (29)</button>
+        <button type="button" onclick="filterCategory('primary')" class="app-chip cat-filter-btn" data-cat="primary">主要行动 (3)</button>
+        <button type="button" onclick="filterCategory('kill')" class="app-chip cat-filter-btn" data-cat="kill">击杀行动 (1)</button>
+        <button type="button" onclick="filterCategory('crit')" class="app-chip cat-filter-btn" data-cat="crit">关键行动 (9)</button>
+        <button type="button" onclick="filterCategory('tac')" class="app-chip cat-filter-btn" data-cat="tac">战术行动 (12)</button>
+        <button type="button" onclick="filterCategory('init')" class="app-chip cat-filter-btn" data-cat="init">先手权卡 (4)</button>
       </div>
-
-      <div class="flex items-center gap-2 flex-wrap">
-        <a href="index.html" class="text-xs sm:text-sm border border-neutral-700 hover:border-orange-400 bg-neutral-900 hover:bg-orange-500/10 text-neutral-300 hover:text-orange-300 px-3.5 py-1.5 rounded transition font-mono-kt font-bold" aria-label="返回主页">HOME</a>
-        <a href="tracker.html" class="text-xs sm:text-sm border border-neutral-700 hover:border-orange-400 bg-neutral-900 hover:bg-orange-500/10 text-neutral-300 hover:text-orange-300 px-3.5 py-1.5 rounded transition font-mono-kt font-bold">TRACK GAME</a>
-        <div class="inline-flex rounded-md shadow-sm bg-neutral-900 border border-neutral-800 p-0.5 text-xs sm:text-sm font-mono-kt">
-          <button onclick="filterCategory('all')" class="cat-filter-btn px-3 py-1.5 rounded bg-orange-600 text-white font-bold" data-cat="all">全部 (29)</button>
-          <button onclick="filterCategory('primary')" class="cat-filter-btn px-2.5 py-1.5 rounded hover:text-orange-400 text-neutral-300" data-cat="primary">主要行动 (3)</button>
-          <button onclick="filterCategory('kill')" class="cat-filter-btn px-2.5 py-1.5 rounded hover:text-orange-400 text-neutral-300" data-cat="kill">击杀行动 (1)</button>
-          <button onclick="filterCategory('crit')" class="cat-filter-btn px-2.5 py-1.5 rounded hover:text-orange-400 text-neutral-300" data-cat="crit">关键行动 (9)</button>
-          <button onclick="filterCategory('tac')" class="cat-filter-btn px-2.5 py-1.5 rounded hover:text-orange-400 text-neutral-300" data-cat="tac">战术行动 (12)</button>
-          <button onclick="filterCategory('init')" class="cat-filter-btn px-2.5 py-1.5 rounded hover:text-orange-400 text-neutral-300" data-cat="init">先手权卡 (4)</button>
-        </div>
-        <button onclick="toggleAllCards()" class="text-xs sm:text-sm border border-orange-500/50 hover:border-orange-400 bg-orange-500/10 hover:bg-orange-500/20 text-orange-300 px-3.5 py-1.5 rounded transition flex items-center gap-1.5 shadow-sm font-mono-kt font-bold">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-          全部翻转
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-    <div class="bg-neutral-900/90 border border-neutral-800 rounded-lg p-3 text-xs sm:text-sm text-neutral-300 flex flex-wrap items-center justify-between gap-2 shadow-inner">
-      <div class="flex items-center gap-2">
-        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span><b>防泄密与统一规格：</b>3 张主要行动卡采用完全统一的军规猩红配色与正反面框架，暗置时背面 100% 相同（双骷髅徽记），对手无法窥探出选定的目标。点击卡牌可翻转。</span>
-      </div>
-      <span class="text-neutral-500 font-mono-kt">STANDARD: 3.5 × 5.25 INCH (COMPETITIVE READY)</span>
+      <button type="button" onclick="toggleAllCards()" class="goals-flip-btn kt-pressable">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        全部翻转
+      </button>
     </div>
   </div>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+  <div class="goals-hint-bar">
+    <div class="goals-hint-card">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+        <span>点击卡牌可 3D 翻转查看背面 · 主要行动卡统一猩红防泄密背板 · 支持单卡高清导出</span>
+      </div>
+      <span class="text-neutral-500 font-mono-kt text-xs">WCW 2025 · 3.5 × 5.25 IN</span>
+    </div>
+  </div>
+
+  <main class="goals-main">
     <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-8 justify-items-center">
       <!-- 动态卡牌卡槽 -->
     </div>
   </main>
 
-  <script src="assets/js/app.js?v=0.1.5"></script>
+  <button class="back-to-top" type="button" data-back-to-top aria-label="返回顶部" title="返回顶部"></button>
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="assets/js/version.js?v=0.2.0"></script>
+  <script src="assets/js/app-shell.js?v=0.2.0"></script>
+  <script src="assets/js/app.js?v=0.2.0"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const btn = document.querySelector('[data-back-to-top]');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+    });
+  </script>
 </body>
 </html>

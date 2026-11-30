@@ -1,0 +1,54 @@
+name: Deploy GitHub Pages (Production & QA)
+
+on:
+  push:
+    branches:
+      - main
+      - faction-trackers
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main (Production)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+
+      - name: Checkout faction-trackers (QA Preview)
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: faction-trackers
+          path: site/qa
+
+      - name: Disable Jekyll for static assets
+        run: |
+          touch site/.nojekyll
+          [ -d site/qa ] && touch site/qa/.nojekyll || true
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

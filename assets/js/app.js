@@ -1296,7 +1296,10 @@
 
     function filterCategory(cat) {
       document.querySelectorAll(".cat-filter-btn").forEach(btn => {
-        if (btn.dataset.cat === cat) {
+        const isActive = btn.dataset.cat === cat;
+        if (btn.classList.contains("app-chip")) {
+          btn.classList.toggle("is-active", isActive);
+        } else if (isActive) {
           btn.className = "cat-filter-btn px-3 py-1.5 rounded bg-orange-600 text-white font-bold";
         } else {
           btn.className = "cat-filter-btn px-2.5 py-1.5 rounded hover:text-orange-400 text-neutral-300";
@@ -1314,6 +1317,14 @@
     }
 
     async function downloadCardSide(cardId, side) {
+      if (typeof html2canvas !== 'function') {
+        if (window.KTApp && window.KTApp.toast) {
+          window.KTApp.toast('离线状态下暂不支持导出 PNG，联网缓存一次即可使用');
+        } else {
+          alert('离线状态下暂不支持导出 PNG，请联网后重试。');
+        }
+        return;
+      }
       const cardWrap = document.getElementById(`card-wrap-${cardId}`);
       if (!cardWrap) return;
 
